@@ -20,10 +20,18 @@ jobs:
       # 1. Copy the repository files onto the virtual machine
       - uses: actions/checkout@v4
 
-      # 2. Pack the site folder (here: the whole repo) into an archive for Pages
+      # 2. NEW: stop everything if placeholder text is left in the HTML files
+      - name: Check for placeholder text
+        run: |
+          if grep -rn -e "Lorem ipsum" -e "TODO" --include="*.html" .; then
+            echo "Placeholder text found: fix it before publishing"
+            exit 1
+          fi
+
+      # 3. Pack the site folder (here: the whole repo) into an archive for Pages
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
-      # 3. Publish that archive on GitHub Pages
+      # 4. Publish that archive on GitHub Pages
       - uses: actions/deploy-pages@v4
